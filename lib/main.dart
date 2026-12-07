@@ -1,7 +1,9 @@
-// ignore_for_file: avoid_print
+// ignore_for_file: use_build_context_synchronously, avoid_print
 
+import 'package:gestao_aluguel/config.dart';
 import 'package:flutter/material.dart';
 import 'package:gestao_aluguel/dashboard.dart';
+import 'package:gestao_aluguel/login.dart';
 import 'package:http/http.dart'as http ;
 import 'dart:convert';
 //import 'package:gestao_aluguel/dashboard.dart';
@@ -15,7 +17,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
   return  MaterialApp(
-    title: "tela de login irada",
+    title: "tela de login",
     home: formularios(),
     theme: ThemeData(scaffoldBackgroundColor: Color.fromARGB(179, 3, 3, 49), 
     textTheme: TextTheme(
@@ -43,11 +45,11 @@ class formularios extends StatefulWidget{
 
 // ignore: camel_case_types
 class formulariosState extends State<formularios>{
- 
+var id = "";
 Future<void> entrar()async{
 if(email.text !="" && senha.text != ""){
   var retorno = await http.post(
-   Uri.parse("http://localhost/auth.php"),
+   Uri.parse("$baseUrl/auth.php"),
    body: {
     'email': email.text ,
     'senha' : senha.text
@@ -55,19 +57,18 @@ if(email.text !="" && senha.text != ""){
   
   );
    var resposta = jsonDecode(retorno.body);
+   
    //aparentemente não da pra fazer so if(resposta) pq resposta é um map...(oque que é um map?)
    if(resposta["existe"]){
     setState(() {
-      mensagemErro = "entrando...";
+    id = resposta["id"];
     });
     Navigator.push(context,
-    MaterialPageRoute(builder: (context)=>dashboard(),));
+    MaterialPageRoute(builder: (context)=>dashboard(userid: id),));
    }
    else{setState(() {
-     mensagemErro = "email ou senha incorretos(seu boboca)";
+     mensagemErro = "email ou senha incorretos";
    });}
-   print("Status: ${retorno.statusCode}");
-   print("Body: ${retorno.body}");
   }
     else{setState(() {
       mensagemErro = "preencha todos os campos!";
@@ -80,7 +81,7 @@ if(email.text !="" && senha.text != ""){
  Future<void> registrar()async{
   if(email.text !="" && senha.text != ""){
   var retorno = await http.post(
-   Uri.parse("http://localhost/cadastro.php"),
+   Uri.parse("$baseUrl/cadastro.php"),
    body: {
     'email': email.text ,
     'senha' : senha.text
@@ -147,7 +148,8 @@ if(email.text !="" && senha.text != ""){
           child: Text("  entrar  ")),
 
           
-          ElevatedButton(onPressed: (){registrar();}, 
+          ElevatedButton(onPressed: (){ Navigator.push(context,
+    MaterialPageRoute(builder: (context)=>Login(),));}, 
           child: Text("registrar"))
           
           ],
